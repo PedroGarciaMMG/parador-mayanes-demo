@@ -5,7 +5,7 @@
    Registros en la colección cargas (tipo: carga, pinaEntrada, pinaPrep). Productos de la piña en config/pina. */
 window.pmVendedor=function(PM){
 const {S,A,VISTAS,SECC,$,$$,esc,num,norm,numVoz,NV,ico,hoy,mes,hora,fechaC,sum,prod,stock,nm,vacio,parseSimple,moverStock,nov,toast,abrir,cerrar,dibujar,redibujar,errorDb,agregar,verProd,formProd,tieneCod,limpiaCod,dibProd,cargasRev,precioDe,sumarCarga,juntaP,pagosPend,valServ,cli,tams,lin,saludaVoz}=PM;
-SECC.push([/pina|cajita/,'pina'],[/consumo/,'consumo'],[/factura/,'gastos']);
+SECC.push([/pina|cajita/,'pina'],[/consumo/,'gastos'],[/factura|proveedor|gasto|costo/,'gastos']);
 document.head.insertAdjacentHTML('beforeend',`<style>
 a.kpi{color:var(--ink)}.lv-n{width:74px!important;text-align:center;font-weight:900;font-size:18px;padding:8px 4px!important}
 .lv-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line)}.lv-f .tx{flex:1 1 170px;font-weight:800}.lv-f small{display:block;color:var(--soft);font-weight:700}
@@ -111,7 +111,7 @@ const cuentaK=i=>{const w=peso(i.pid);i.cant=i.pinas||(i.kilos&&w?Math.max(1,Mat
 const txI=i=>i.kilos?`${nf(i.kilos)} kilos de ${String(i.nombre||'piña').toLowerCase()} (${i.contadas?'':'más o menos '}${pl(i.cant,'piña','piñas')})`:i.cant+' '+i.nombre;
 function hojaLista(modo){
   const c=modo==='carga',m=c&&leeCarga();S.lv=m?{modo,items:m.items,faltan:m.faltan,duda:m.duda||[],deriv:m.deriv,prov:m.prov,pagoC:m.pagoC,flete:m.flete}:{modo,items:[],faltan:[],duda:[]};S.fac=m?m.fac:facNueva();
-  abrir(`${cab(c?'Cargar mercancía que llegó':'Registrar consumo interno')}
+  abrir(`${cab(c?'Cargar mercancía que llegó':'Registrar productos usados')}
   ${m?'<div class="aviso t-az" id="lvMed">Seguimos con la carga que quedó a medias. <button class="btn s chico" data-act="lvNueva" style="margin-top:6px">Empezar de nuevo</button></div>':''}
   ${voz('lvTxt',c?'Di: llegaron 50 kilos de primera, son 35 piñas, y 12 Chocorramo':'Di: saqué un paquete de bolsas y 20 vasos','lvEnviar','Agregar')}
   <button class="btn a w" data-act="scan" data-for="lista" style="font-size:17px;padding:14px">${ico('barras')}Escanear código de barras</button>
@@ -202,7 +202,7 @@ VISTAS.consumo=()=>{
   const L=S.salidas.filter(s=>s.tipo==='Consumo interno'&&s.estado==='aprobada').sort((a,b)=>b.fecha-a.fecha),H=L.filter(s=>s.dia===hoy()),g={};
   L.forEach(s=>(s.items||[]).forEach(i=>{const x=g[i.pid]=g[i.pid]||{n:i.nombre,c:0,v:0};x.c+=i.cant;x.v+=i.cant*(+i.costo||0)}));
   const G=Object.values(g).sort((a,b)=>b.v-a.v||b.c-a.c);
-  return `<div class="titulo"><h2>Consumo interno</h2></div>
+  return `<div class="titulo"><h2>Productos usados</h2></div>
   <button class="btn p w" data-act="lvAbrir" data-m="consumo" style="font-size:18px;padding:16px">${ico('mic')}Registrar lo que se gastó</button>
   <div class="suave" style="font-weight:700;font-size:13.5px;text-align:center">Bolsas, bandejas, vasos y todo lo que el negocio usa y no vende.</div>
   <div class="grid2"><div class="card kpi"><small>Consumo de hoy</small><b>${$$(sum(H,'valor'))}</b><small>${pl(H.length,'registro','registros')}</small></div><div class="card kpi"><small>Consumo del mes</small><b>${$$(sum(L,'valor'))}</b><small>a precio de compra</small></div></div>
@@ -224,8 +224,11 @@ const salio=c=>[c.pinaletas?pl(c.pinaletas,'piñaleta','piñaletas'):'',c.cajita
 const rinde=k=>{const L=vivas('pinaPrep').filter(c=>c[k]>0&&!(c[k==='cajitas'?'pinaletas':'cajitas']>0)).slice(0,20),p=sum(L,'pinas');return p?sum(L,k)/p:0};
 const botDer=()=>{const D=DER();return D.length?`<div class="grid2">${D.map(d=>`<button class="btn p" data-act="pnPrep" data-k="${d.k}" style="padding:16px 10px;font-size:16px">${d.t}</button>`).join('')}</div>`:''};
 /* en Inventario: los dos botones y, para la propietaria, lo que entró hoy por piña */
-S.botDer=()=>{if(!tams().length)return '';const I=new Set([...tams().map(t=>t.pid),...DER().map(d=>d.p.id)]),h=S.owner?sum(S.ventas.filter(v=>!v.anulada&&v.dia===hoy()),v=>{const l=+v.lista||0,k=l?v.total/l:1;return sum(v.items.filter(i=>I.has(i.pid)),i=>i.precio*i.cant*k)}):0;
-  return botDer()+(S.owner?`<a class="btn s w" href="#pina" style="justify-content:space-between"><span>Ventas de piña hoy</span><b>${$$(h)} ›</b></a>`:'')};
+/* en Ventas: la piña es un producto más, de primeras y con sus precios de 3 y de 1 */
+S.venPina=()=>{const X=tams();if(!X.length)return null;const D=DER(),ll=id=>S.carrito.find(c=>c.pid===id)?.cant||0,q=p=>{const n=ll(p.id);return n?`<small class="ok">llevas ${n}</small>`:`<small>quedan ${nf(Math.max(0,stock(p)))}</small>`},b=(id,c,cl,t)=>`<button type="button" class="btn ${cl}" data-act="venPn" data-n="${esc(id)}" data-c="${c}">${t}</button>`;
+  return {ids:new Set([...X.map(t=>t.pid),...D.map(d=>d.p.id)]),h:`<div class="vp ven-pn">${X.map(t=>`<div class="vp-t"><b>${esc(t.n)}${q(prod(t.pid))}</b>${b(t.pid,3,'p',`<small>3 por</small>${$$(t.v3)}`)}${t.v1?b(t.pid,1,'s',`<small>1 por</small>${$$(t.v1)}`):''}</div>`).join('')}${D.length?`<div class="grid2">${D.map(d=>b(d.p.id,1,'s vp-d',`<span>${d.k==='pinaletas'?'Piñaleta':'Piña tajada en cajita'}</span><b>${$$(d.p.precio)}</b>${q(d.p)}`)).join('')}</div>`:''}</div>`}};
+S.botDer=()=>{if(!tams().length)return S.owner?'<a class="btn s w" href="#pina">Activar la piña ›</a>':'';const I=new Set([...tams().map(t=>t.pid),...DER().map(d=>d.p.id)]),h=S.owner?sum(S.ventas.filter(v=>!v.anulada&&v.dia===hoy()),v=>{const l=+v.lista||0,k=l?v.total/l:1;return sum(v.items.filter(i=>I.has(i.pid)),i=>i.precio*i.cant*k)}):0;
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>🍍 Piña</h3><button class="btn p w" data-act="pnEntrada" style="padding:16px 10px;font-size:17px">Llegó piña entera</button>${botDer()}<a class="btn s w" href="#pina" style="justify-content:space-between"><span>${S.owner?'Precios, ganancia y movimientos':'Cuánta piña hay y movimientos'}</span><b>${S.owner?'vendido hoy '+$$(h)+' ':''}›</b></a></div>`};
 const P1=()=>S.pina&&prod(S.pina.pinaId),P2=()=>S.pina&&prod(S.pina.cajitaId);
 function leerPina(t){
   const T=aDigitos(t),g=re=>{const m=T.match(re);return m?+m[1]:0},N='(\\d+(?:\\.\\d+)?)';
@@ -246,7 +249,6 @@ VISTAS.pina=()=>{
   const a=P1(),b=P2();if(!a||!tams().length)return nada();
   const L=S.cargas.map(comoPina).filter(c=>/^pina/.test(c.tipo)).slice(0,30);
   return `<div class="titulo"><h2>Piña</h2>${S.owner?'<button class="btn s chico" data-act="pnAjuste">Ajustar</button>':''}</div>
-  ${tams().length?`<button class="btn a w" data-act="vpAbrir" style="font-size:20px;padding:20px">${ico('pina')}Vender piña</button>`:''}
   <button class="btn p w" data-act="pnEntrada" style="padding:18px 12px;font-size:17px">Llegó piña entera</button>
   ${botDer()}${S.owner&&DER().length<2?`<button class="btn s w" data-act="pnAjuste">${DER().length?'Activar la '+(P3()?'piña en cajitas':'piñaleta'):'Activar piñaleta y cajitas'}</button>`:''}
   <div class="pn">${tams().map(t=>{const p=prod(t.pid);return `<div class="card kpi"><small>Piña ${esc(t.n.toLowerCase())}</small><b class="${stock(p)<=(+p.minimo||0)?'am':'ok'}">${nf(stock(p))}</b><small>3 por ${$$(t.v3)}</small></div>`}).join('')}${DER().map(d=>{const r=rinde(d.k);return `<div class="card kpi"><small>${d.k==='pinaletas'?'Piñaletas':'Cajitas'} listas</small><b class="${stock(d.p)<=(+d.p.minimo||0)?'am':'ok'}">${nf(stock(d.p))}</b><small>a ${$$(d.p.precio)}${r?` · salen ${nf(r)} por piña`:''}</small></div>`}).join('')}</div>
@@ -375,7 +377,7 @@ Object.assign(A,{
   lvCant:b=>{const i=S.lv.items[+b.dataset.i];i.cant=Math.max(1,i.cant+ +b.dataset.d);pintaLv()},
   lvPaq:b=>{S.lv.items[+b.dataset.i].paq=!!b.dataset.v;pintaLv()},
   lvQuitar:b=>{S.lv.items.splice(+b.dataset.i,1);pintaLv()},
-  ptVer:b=>{CP=b.dataset.k;dibujar()},vpAbrir:hojaVp,vpVoz,vpMas:b=>{sumaTam(b.dataset.n,+b.dataset.c);pintaVp()},vpMenos:b=>{S.carrito.splice(+b.dataset.i,1);pintaVp()},
+  ptVer:b=>{CP=b.dataset.k;dibujar()},vpAbrir:hojaVp,venPn:b=>{sumaTam(b.dataset.n,+b.dataset.c);dibujar()},vpVoz,vpMas:b=>{sumaTam(b.dataset.n,+b.dataset.c);pintaVp()},vpMenos:b=>{S.carrito.splice(+b.dataset.i,1);pintaVp()},
   vpLimpia:()=>{A.vaciar();pintaVp()},vpOtros:()=>{cerrar();if(S.ruta!=='vender')location.hash='vender';else dibujar()},
   vpCobra:async b=>{if(S.vpG||!S.carrito.length)return;S.vpG=1;const B=[...document.querySelectorAll('.vp-g .btn')];B.forEach(x=>x.disabled=true);
     Object.assign(S.cobro,{pago:b.dataset.p,total:'',valor:'',soporte:null});try{await A.guardarVenta({})}finally{S.vpG=0;if(S.carrito.length)B.forEach(x=>x.disabled=false);else{pintaVp();setTimeout(pintaVp,400);setTimeout(pintaVp,1800)}}},
@@ -696,7 +698,7 @@ function avisos(){const q=S.owner+'|'+S.uid;if(q!==quienA){quienA=q;vistosA=new 
    Todo lo que se movió en un día, para buscar. El vendedor no ve nómina, arriendos, corresponsal ni gastos que no salieron de su caja. */
 SECC.unshift([/historial|movimientos|ventas del dia/,'historial']);
 const diaDe=ms=>{const x=new Date(ms),z=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${z(x.getMonth()+1)}-${z(x.getDate())}`};
-const TH=[['','Todo'],['v','Ventas'],['s','Servicios'],['f','Fiados'],['g','Pagos y gastos'],['m','Mercancía'],['o','Caja y otros']];
+const TH=[['','Todo'],['v','Ventas'],['s','Servicios'],['f','Fiados'],['g','Gastos y costos'],['m','Mercancía'],['o','Caja y otros']];
 S.hisQ='';S.hisF='';S.hisD='';S.hisX=null;
 function movs(d){const X=S.hisX&&S.hisX.d===d?S.hisX:null,de=x=>(x.dia||diaDe(x.fecha))===d,M=[],mas=(k,ic,x,t,s,v,g,o={})=>M.push({q:S.nombres[x.vendedor||x.quien||x.solicita]||'',k,ic,f:x.fecha,t,s,v,g,id:x.id,...o});
   (X?X.ventas:S.ventas).filter(x=>de(x)&&!x.anulada).forEach(x=>mas('v','vender',x,x.items.map(i=>i.cant+' '+i.nombre).join(', '),esc(nm(x.vendedor))+' · '+esc(x.pago==='Fiado'?'Fiado a '+((cli(x.cliente)||{}).nombre||'un cliente'):x.pago)+S.estPago(x),+x.total,x.pago==='Fiado'?'':'+',{a:'hiVenta'}));
