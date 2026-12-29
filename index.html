@@ -225,7 +225,7 @@ body.login nav.abajo,body.login #lado,body.login #btnBus{display:none}
 <input type="file" id="fotoIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="scanIn" accept="image/*" capture="environment" hidden>
 
-<script src="redes.js"></script><script src="seguro.js"></script><script src="tablero.js"></script><script src="vendedor.js"></script>
+<script src="redes.js"></script><script src="seguro.js"></script><script src="tablero.js"></script><script src="vendedor.js"></script><script src="finanzas.js"></script><script src="turnos.js"></script>
 <script>
 {
 const DEMO=true; /* demo.html se genera con true */
@@ -316,8 +316,8 @@ function abrir(html){$('#hojaIn').innerHTML=html;$('#hoja').hidden=false}
 function cerrar(){if(S.dictTarget==='vozResp'||S.dictTarget==='busQ')pararDict();if($('#vozEstado'))try{speechSynthesis.cancel()}catch{}$('#hoja').hidden=true;$('#hojaIn').innerHTML=''}
 $('#hoja').addEventListener('click',e=>{if(e.target.id==='hoja')cerrar()});
 
-const VERSION='29-dic · gastos y piña en su lugar';
-const VNUM=29975951; // lo pone claude.py al armar: minutos desde 1970
+const VERSION='29-dic · panel financiero';
+const VNUM=29975969; // lo pone claude.py al armar: minutos desde 1970
 /* ---------- rutas ---------- */
 const RUTAS=[
   {id:'inicio',t:'Inicio',i:'inicio'},{id:'vender',t:'Vender',i:'vender'},{id:'inventario',t:'Inventario',i:'inventario'},
@@ -404,7 +404,7 @@ let dT;const redibujar=()=>{clearTimeout(dT);dT=setTimeout(dibujar,30)};
 function pedirNombres(){
   if(!S.user||S.demo)return;
   const ids=new Set();[...S.ventas,...S.servs].forEach(x=>ids.add(x.vendedor));S.compras.forEach(c=>{ids.add(c.solicita);ids.add(c.autoriza)});
-  S.salidas.forEach(s=>{ids.add(s.solicita);ids.add(s.aprueba)});S.novs.forEach(n=>ids.add(n.autor));S.fiados.forEach(m=>ids.add(m.vendedor));S.nomina.forEach(m=>{ids.add(m.solicita);ids.add(m.aprueba)});S.corrMov.forEach(m=>{ids.add(m.registra);ids.add(m.devPor)});S.corrCierres.forEach(c=>ids.add(c.registra));if(S.caja){ids.add(S.caja.abre);ids.add(S.caja.cierra)}
+  S.salidas.forEach(s=>{ids.add(s.solicita);ids.add(s.aprueba)});S.novs.forEach(n=>ids.add(n.autor));S.fiados.forEach(m=>ids.add(m.vendedor));S.nomina.forEach(m=>{ids.add(m.solicita);ids.add(m.aprueba)});(S.turnos||[]).forEach(t=>ids.add(t.uid));S.empleados.forEach(x=>x.uid&&ids.add(x.uid));(S.prestados||[]).forEach(p=>{ids.add(p.presto);ids.add(p.recibio)});S.corrMov.forEach(m=>{ids.add(m.registra);ids.add(m.devPor)});S.corrCierres.forEach(c=>ids.add(c.registra));if(S.caja){ids.add(S.caja.abre);ids.add(S.caja.cierra)}
   const falta=[...ids].filter(i=>i&&!(i in S.nombres));if(!falta.length)return;
   falta.forEach(i=>S.nombres[i]='');
   S.user.profiles(falta).then(ps=>{falta.forEach(i=>S.nombres[i]=(ps&&ps[i]&&ps[i].name)||'');redibujar()}).catch(()=>{});
@@ -786,7 +786,7 @@ asesor(){
   return `<h2>Asesor del negocio</h2>
   ${!S.ia?`<div class="aviso t-am">El asesor con IA funciona al abrir la app desde su enlace de claude.ai.</div>`:''}
   <div class="card" style="display:flex;flex-direction:column;gap:10px;min-height:200px">${S.chat.map(m=>`<div class="burb ${m.r==='user'?'yo':'ia'}">${esc(m.t)}</div>`).join('')||'<div class="suave" style="font-weight:700">Pregúntale lo que quieras de tu negocio. Por ejemplo:</div>'}</div>
-  <div class="chips">${['¿Cuál fue mi utilidad hoy?','¿Qué se está acabando?','¿Qué se vence esta semana?','¿Cómo voy este mes?','¿Qué producto me deja más?','¿Cuánto me deben los fiados?'].map(q=>`<button class="chip" data-act="preguntar" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="chips">${['¿Cuál fue mi utilidad hoy?','¿Qué se está acabando?','¿Qué se vence esta semana?','¿Cómo voy este mes?','¿Qué producto me deja más?','¿Cuánto me deben?'].map(q=>`<button class="chip" data-act="preguntar" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="fila"><button class="cuad mic ${S.dictTarget==='iaTxt'?'oye':''}" data-act="dictar" data-t="iaTxt">${ico('mic')}</button><input class="in" id="iaTxt" placeholder="Pregúntale a tu negocio…" value="${esc(S.borr.iaTxt||'')}"><button class="btn p" data-act="preguntar">Preguntar</button></div>`;
 },
 ajustes(){
@@ -1678,6 +1678,7 @@ function formEmp(id){
   <div class="grid2"><label class="campo">Sueldo del mes<input class="in" id="eSue" inputmode="numeric" value="${esc(e.sueldo)}"></label>
   <label class="campo">Se le paga<select class="in" id="ePer">${Object.entries(PERIODOS).map(([k,t])=>`<option value="${k}" ${k===(e.periodo||'quincenal')?'selected':''}>${t}</option>`).join('')}</select></label></div>
   ${id?`<label class="chip" style="align-self:flex-start"><input type="checkbox" id="eRet" ${e.activo===false?'checked':''}>Ya no trabaja aquí</label>`:''}
+  ${S.empCampos?S.empCampos(e):''}
   <div class="suave" style="font-weight:700;font-size:13px">La suma de los sueldos se reparte por día en la utilidad neta.</div>
   <button class="btn p w" data-act="guardarEmp" data-id="${esc(id||'')}">Guardar empleado</button>`);
 }
@@ -1695,7 +1696,7 @@ function formNom(id,tipo){
 function formPago(id){
   const e=emp(id);if(!e)return;const a=antPend(id),p=Math.max(0,prestamoSaldo(id));
   abrir(`<div class="entre"><h3>Pagar sueldo · ${esc(e.nombre)}</h3><button class="cuad" data-act="cerrar">${ico('x')}</button></div>
-  <label class="campo">Sueldo del periodo (${esc((PERIODOS[e.periodo]||'Quincenal').toLowerCase())})<input class="in" id="gBruto" inputmode="numeric" value="${sueldoPer(e)}" data-pago></label>
+  <label class="campo">Sueldo del periodo (${esc((PERIODOS[e.periodo]||'Quincenal').toLowerCase())})<input class="in" id="gBruto" inputmode="numeric" value="${S.bruto?S.bruto(e):sueldoPer(e)}" data-pago></label>${S.brutoTxt?S.brutoTxt(e):''}
   ${a.length?`<div><b>Anticipos que se descuentan</b><div class="lista">${a.map(m=>`<label class="it" style="cursor:pointer"><input type="checkbox" data-ant="${esc(m.id)}" data-v="${+m.valor||0}" checked data-pago style="width:20px;height:20px"><div class="tx">Anticipo del ${fechaC(m.fecha)} ${hora(m.fecha)}${m.desc?'<small>'+esc(m.desc)+'</small>':''}</div><div class="der mal">−${$$(m.valor)}</div></label>`).join('')}</div></div>`:'<div class="suave" style="font-weight:700">No tiene anticipos por descontar.</div>'}
   ${p?`<label class="campo">Cuota del préstamo que se descuenta (debe ${$$(p)})<input class="in" id="gCuota" inputmode="numeric" value="0" data-pago></label>`:''}
   ${opFuente('gFuente')}
@@ -1749,7 +1750,7 @@ const A={
   verEmp:b=>{if(!S.owner){toast('Solo el propietario puede hacer esto.');return}verEmp(b.dataset.id)},formEmp:b=>{if(!S.owner){toast('Solo el propietario puede hacer esto.');return}formEmp(b.dataset.id)},formNom:b=>{if(!S.owner&&b.dataset.t!=='anticipo')return;formNom(b.dataset.id,b.dataset.t)},formPago:b=>{if(!S.owner){toast('Solo el propietario puede hacer esto.');return}formPago(b.dataset.id)},
   async guardarEmp(b){if(!S.owner){toast('Solo el propietario puede hacer esto.');return}
     const nombre=$('#eNom').value.trim(),sueldo=num($('#eSue').value);if(!nombre){toast('Escribe el nombre.');return}
-    const d={nombre,sueldo,periodo:$('#ePer').value,activo:!($('#eRet')&&$('#eRet').checked)};
+    const d={nombre,sueldo,periodo:$('#ePer').value,activo:!($('#eRet')&&$('#eRet').checked),...(S.empDatos?S.empDatos():{})};
     try{if(b.dataset.id)await S.db.doc('empleados/'+b.dataset.id).update(d);else{d.creado=Date.now();await S.db.collection('empleados').add(d)}cerrar();toast('Empleado guardado ✓')}catch(e){errorDb(e)}
   },
   async guardarNom(b){
@@ -1963,11 +1964,11 @@ const A={
     if(!S.owner&&(tipo==='Préstamo'||(!S.tipoManual&&leerGasto(desc).tipo==='Préstamo'))){toast('Los préstamos de dinero los registra la propietaria.');return}
     if(tipo==='Préstamo'&&!quien){toast('Escribe a quién se le presta.');$('#oQuien')?.focus();return}
     const d={fecha:Date.now(),dia:hoy(),mes:mes(),tipo,proveedor:prov,servicio:serv,aQuien:quien,desc,valor,fuente:$('#oFuente').value,estado:'aprobada',solicita:S.uid,aprueba:S.owner?S.uid:'',soporte:$('#oFoto').value};
-    try{await S.db.collection('salidas').add(d);if(d.fuente==='Préstamo del corresponsal')await prestamoCorr(d);if(!S.owner)await nov(`Registró un pago: ${d.tipo}${serv?' ('+serv+')':''}${prov?' · '+prov:''} · ${desc} · ${$$(valor)} · salió de: ${NOM_FUENTE[d.fuente]||d.fuente}`,'pago',d.soporte);cerrar();toast('Registrado en salidas ✓')}catch(e){errorDb(e)}
+    try{const rs=await S.db.collection('salidas').add(d);if(d.fuente==='Préstamo del corresponsal')await prestamoCorr(d);if(tipo==='Préstamo'&&S.cobraPrest)await S.cobraPrest(quien,valor,desc,rs&&rs.id);if(!S.owner)await nov(`Registró un pago: ${d.tipo}${serv?' ('+serv+')':''}${prov?' · '+prov:''} · ${desc} · ${$$(valor)} · salió de: ${NOM_FUENTE[d.fuente]||d.fuente}`,'pago',d.soporte);cerrar();toast('Registrado en salidas ✓')}catch(e){errorDb(e)}
   },
   async anularSalida(b){if(!S.owner)return;const s=S.salidas.find(x=>x.id===b.dataset.id);if(!s||s.estado!=='aprobada')return;
     if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toca otra vez para anular';return}b.disabled=true;
-    try{await S.db.doc('salidas/'+s.id).update({estado:'anulada',anula:S.uid,anulado:Date.now()});
+    try{await S.db.doc('salidas/'+s.id).update({estado:'anulada',anula:S.uid,anulado:Date.now()});if(S.trasAnular)await S.trasAnular(s);
       if(s.items){const c={};s.items.forEach(i=>c[i.pid]=(c[i.pid]||0)+i.cant);await moverStock(c)}
       toast(s.items?'Anulado: las unidades volvieron al inventario ✓':s.fuente==='Préstamo del corresponsal'?'Anulado ✓ Revisa también el préstamo en Corresponsal.':'Anulado ✓')}catch(e){errorDb(e)}},
   async decidir(b){if(!S.owner)return;const s=S.salidas.find(x=>x.id===b.dataset.id);if(!s)return;const fu=b.dataset.e==='aprobada'?(S.rubroSel||{})[s.id]:s.fuente;if(!fu){toast('⚠️ Escoge de qué rubro sale la plata antes de aprobar.');return}const cambio=fu!==s.fuente,tp=document.getElementById('tp-'+s.id)?.value||s.tipo,cTipo=tp!==s.tipo;try{await S.db.doc('salidas/'+s.id).update({estado:b.dataset.e,aprueba:S.uid,decidido:Date.now(),fuente:fu,...(cambio?{fuentePedida:s.fuente}:{}),respuesta:(document.getElementById('rv-'+s.id)?.value||'').trim(),...(cTipo?{tipo:tp,tipoPedido:s.tipo}:{})});if(b.dataset.e==='aprobada'&&fu==='Préstamo del corresponsal')await prestamoCorr({...s,fuente:fu});await nov(`${b.dataset.e==='aprobada'?'Aprobó':'Rechazó'}: ${s.tipo}${s.servicio?' ('+s.servicio+')':''} · ${s.desc} · ${$$(s.valor)}${b.dataset.e==='aprobada'?' · sale de: '+fu+(cambio?' (pidieron '+s.fuente+')':''):''}`,'autorización');toast(b.dataset.e==='aprobada'?'Aprobado ✓':'Rechazado')}catch(e){errorDb(e)}},
@@ -2094,7 +2095,7 @@ async function iniciarServ(h){
 async function postServ(ruta,b){const r=await fetch('/api/'+ruta,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'No se pudo.');return j}
 
 /* ---------- base compartida del demo (todos los equipos ven lo mismo) ---------- */
-const COLS_DEMO=['config','facturas','productos','ventas','servicios','salidas','cargas','compras','novedades','clientes','fiados','empleados','nomina','vehiculos','ingFuentes','ingresos','corrCuentas','corrMov','corrCierres','cajas','redes','redVideos','anticipos'];
+const COLS_DEMO=['config','facturas','productos','ventas','servicios','salidas','cargas','compras','novedades','clientes','fiados','empleados','nomina','vehiculos','ingFuentes','ingresos','corrCuentas','corrMov','prestados','privado','turnos','corrCierres','cajas','redes','redVideos','anticipos'];
 async function enParalelo(L,f,n=4){let i=0;const hilo=async()=>{while(i<L.length){const x=L[i++];for(let k=0;;k++){try{await f(x);break}catch(e){const c=e&&e.code;if(k<6&&(c==='resource_exhausted'||c==='unavailable'))await new Promise(r=>setTimeout(r,700*(k+1)+Math.random()*400));else throw e}}}};await Promise.all(Array.from({length:n},hilo))}
 function dbCompartida(db){
   const pend=[];
@@ -2228,7 +2229,7 @@ function sembrar(db){
   sal('o1',15,'Pago de servicio','Recibo de la luz, vence el 12',185000,'Transferencia','aprobada','carlos');
   sal('o2',220,'Gasto del negocio','Bombillo del baño',8000,'Efectivo de la caja','aprobada','andrea');
   sal('o3',130,'Gasto de la casa','Libra de carne',14500,'Otra','aprobada','yasmin');
-  db.poner('cajas/'+hoy(),{base:100000,abre:'carlos',abreEn:min(330),cerrada:false});
+  db.poner('cajas/'+hoy(),{base:100000,abre:'yasmin',abreEn:min(330),cerrada:false});
   const nv=(id,m,autor,texto,tipo)=>db.poner('novedades/'+id,{fecha:min(m),autor,texto,tipo,foto:''});
   nv('n1',330,'carlos','Abrió la caja con $ 100.000','caja');nv('n2',220,'andrea','Se partió la pata de una silla de la mesa 3, la retiré.','nota');
   nv('n3',140,'andrea','Se acabó el hielo, toca pedir más.','nota');nv('n4',25,'carlos','Pide autorización para comprar a Distribuidora del Valle por $ 99.030','compra');
@@ -2240,6 +2241,8 @@ if(window.pmRedes)window.pmRedes({S,A,VISTAS,RUTAS,SECC,$,esc,num,norm,numVoz,ic
 if(window.pmSeguro)window.pmSeguro({S,A,VISTAS,$,esc,ico,hoy,diasA,toast,abrir,cerrar,dibujar,redibujar,errorDb});
 if(window.pmTablero)window.pmTablero({S,A,VISTAS,RUTAS,ico,esc,diasA,pendientes,alertasVeh,alertas,respuestasVend,ventasHoy,filaVenta,sum,$$,toast,VNUM,dibujar,tams});
 if(window.pmVendedor)window.pmVendedor({S,A,VISTAS,RUTAS,SECC,$,$$,esc,num,norm,numVoz,NV,ico,hoy,mes,hora,fechaC,sum,prod,stock,nm,vacio,parseSimple,moverStock,nov,toast,abrir,cerrar,dibujar,redibujar,errorDb,agregar,verProd,formProd,tieneCod,limpiaCod,dibProd,cargasRev,precioDe,sumarCarga,juntaP,pagosPend,valServ,cli,saludaVoz:hablar,tams,lin,conLista:()=>COBROS});
+if(window.pmFinanzas)window.pmFinanzas({S,A,VISTAS,RUTAS,SECC,DEMO,$,$$,esc,num,norm,ico,hoy,mes,hora,fechaC,sum,prod,stock,nm,cli,vacio,nov,toast,abrir,cerrar,dibujar,redibujar,errorDb,calcCaja,porCobrar,deudores,antPend,prestamoSaldo,sueldoMes,cfg,debeTienda,secDe,valServ,ICO_FUENTE,NOM_FUENTE,FUENTES});
+if(window.pmTurnos)window.pmTurnos({S,A,VISTAS,RUTAS,SECC,$,$$,esc,num,norm,ico,hoy,mes,hora,fechaC,sum,nm,vacio,nov,toast,abrir,cerrar,redibujar,errorDb,emp,nomDe,antPend,prestamoSaldo,sueldoPer,PERIODOS,FUENTES});
 /* ---------- arranque ---------- */
 /* lo que dispara avisos (mercancía y pagos) no puede perderse en silencio: si la conexión se cae se vuelve a pedir,
    y además se revisa cada 20 segundos, al volver a la app y al regresar el internet */
@@ -2279,6 +2282,7 @@ function suscribir(){
   db.collection('corrCierres').orderBy('fecha','desc').limit(15).onSnapshot(s=>{S.corrCierres=lst(s);listo()},err);
   db.doc('cajas/'+hoy()).onSnapshot(s=>{S.caja=s.exists?s.data():null;listo()},err);
   if(S.rdSuscribir)S.rdSuscribir(db);if(S.sgIniciar)S.sgIniciar(db);
+  if(S.finSuscribir)S.finSuscribir(db);
 }
 async function iniciar(){
   ir();

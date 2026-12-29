@@ -698,7 +698,7 @@ function avisos(){const q=S.owner+'|'+S.uid;if(q!==quienA){quienA=q;vistosA=new 
    Todo lo que se movió en un día, para buscar. El vendedor no ve nómina, arriendos, corresponsal ni gastos que no salieron de su caja. */
 SECC.unshift([/historial|movimientos|ventas del dia/,'historial']);
 const diaDe=ms=>{const x=new Date(ms),z=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${z(x.getMonth()+1)}-${z(x.getDate())}`};
-const TH=[['','Todo'],['v','Ventas'],['s','Servicios'],['f','Fiados'],['g','Gastos y costos'],['m','Mercancía'],['o','Caja y otros']];
+const TH=[['','Todo'],['v','Ventas'],['s','Servicios'],['f','Por cobrar'],['g','Gastos y costos'],['m','Mercancía'],['o','Caja y otros']];
 S.hisQ='';S.hisF='';S.hisD='';S.hisX=null;
 function movs(d){const X=S.hisX&&S.hisX.d===d?S.hisX:null,de=x=>(x.dia||diaDe(x.fecha))===d,M=[],mas=(k,ic,x,t,s,v,g,o={})=>M.push({q:S.nombres[x.vendedor||x.quien||x.solicita]||'',k,ic,f:x.fecha,t,s,v,g,id:x.id,...o});
   (X?X.ventas:S.ventas).filter(x=>de(x)&&!x.anulada).forEach(x=>mas('v','vender',x,x.items.map(i=>i.cant+' '+i.nombre).join(', '),esc(nm(x.vendedor))+' · '+esc(x.pago==='Fiado'?'Fiado a '+((cli(x.cliente)||{}).nombre||'un cliente'):x.pago)+S.estPago(x),+x.total,x.pago==='Fiado'?'':'+',{a:'hiVenta'}));

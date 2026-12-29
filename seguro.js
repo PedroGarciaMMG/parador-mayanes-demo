@@ -5,8 +5,8 @@
    Los permisos de verdad están en las reglas de la base de datos (ver herramientas/SEGURIDAD.md). */
 window.pmSeguro=function(PM){
 const {S,A,VISTAS,$,esc,ico,hoy,diasA,toast,abrir,cerrar,dibujar,redibujar,errorDb}=PM;
-const COLS=['config','privado','productos','ventas','servicios','salidas','cargas','compras','novedades','clientes','fiados','empleados','nomina','anticipos','vehiculos','ingFuentes','ingresos','corrCuentas','corrMov','corrCierres','cajas','redes','redVideos'];
-const TROZO=110000,NOMBRE={config:'ajustes',cargas:'cargas de mercancía y piña',privado:'ajustes privados',ingFuentes:'arriendos',corrCuentas:'cuentas del corresponsal',corrMov:'movimientos del corresponsal',corrCierres:'cierres del corresponsal',redes:'medidor de redes',redVideos:'videos revisados',nomina:'nómina',vehiculos:'vehículos'};
+const COLS=['config','privado','productos','ventas','servicios','salidas','cargas','compras','novedades','clientes','fiados','empleados','nomina','anticipos','vehiculos','ingFuentes','ingresos','corrCuentas','corrMov','corrCierres','prestados','turnos','cajas','redes','redVideos'];
+const TROZO=110000,NOMBRE={config:'ajustes',cargas:'cargas de mercancía y piña',privado:'panel financiero y ajustes privados',prestados:'cosas prestadas',fiados:'cuentas por cobrar',turnos:'turnos',ingFuentes:'arriendos',corrCuentas:'cuentas del corresponsal',corrMov:'movimientos del corresponsal',corrCierres:'cierres del corresponsal',redes:'medidor de redes',redVideos:'videos revisados',nomina:'nómina',vehiculos:'vehículos'};
 const dd=d=>new Date(d+'T12:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'});
 const plano=x=>JSON.parse(JSON.stringify(x));
 /* lee toda la base; si algo no llega completo, falla en vez de guardar una copia a medias */

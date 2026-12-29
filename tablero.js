@@ -33,8 +33,7 @@ header:has(.marca span){flex-wrap:wrap;row-gap:8px}header:has(.marca span) .marc
 #hayNueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);background:var(--dark);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 /* inicio del vendedor: vender arriba y grande, lo demás debajo */
 .tb-v a{align-items:center;justify-content:center;text-align:center}.tb-v a:first-child{background:var(--verde);border-color:var(--verde);color:#fff}.tb-v a:first-child .ic{color:#fff}
-@media(min-width:560px){.tb-v{grid-template-columns:repeat(6,minmax(0,1fr))}.tb-v a{grid-column:span 3;min-height:140px;font-size:21px}.tb-v a:first-child{grid-column:1/-1;font-size:27px}.tb-v .ic{width:40px;height:40px}.tb-v a:last-child{grid-column:1/-1;min-height:96px;flex-direction:row;font-size:21px}}
-@media(max-width:559px){.tb-v a:last-child{grid-column:1/-1;min-height:74px;flex-direction:row}}
+@media(min-width:560px){.tb-v{grid-template-columns:repeat(6,minmax(0,1fr))}.tb-v a{grid-column:span 2;min-height:140px;font-size:19px}.tb-v a:first-child{grid-column:1/-1;font-size:27px}.tb-v .ic{width:40px;height:40px}}
 @media(max-width:559px){.tb-v a{min-height:104px}.tb-v a:first-child{grid-column:1/-1;min-height:96px;flex-direction:row;font-size:22px}}
 .tablero .badge{top:13px;right:14px;font-size:13px;min-width:24px;line-height:24px;padding:0 7px;text-align:center}</style>`);
 /* ---- actualizar sin cerrar la app ----
@@ -63,7 +62,7 @@ const esta=setInterval(()=>{
 S.enlace='https://claude.ai/artifact/'+(document.title.includes('Demo')?'QrK8HuDXdSPo3mt1AV3f38':'NLDC4CedMJBdaL4t6xrL5m');
 A.actualizar=b=>{b.disabled=true;guardaSigue();pone(sessionStorage,'pm-pidio',1);toast('Actualizando…');setTimeout(()=>location.reload(),150)};
 const red=RUTAS.find(r=>r.id==='redes');if(red)red.oculto=1;
-const FUERA=['consumo','pina','inicio','vender','inventario','caja','mas','redes'];
+const FUERA=['turno','consumo','pina','inicio','vender','inventario','caja','mas','redes'];
 /* número rojo de cada cuadro: lo que espera al dueño */
 function aviso(id){
   if(id==='aprobaciones')return pendientes()||'';
@@ -75,15 +74,15 @@ const saludo=()=>{const h=new Date().getHours(),d=new Date().toLocaleDateString(
 const cuadro=(href,ic,t,n,act)=>`<a href="#${href}"${act||''}>${ico(ic)}${t}${n?`<span class="badge">${n}</span>`:''}</a>`;
 /* el vendedor: solo lo que hace en el día. Inventario y Caja ya están en el menú */
 function inicioVend(){
-  return saludo()+respuestasVend()+(!S.caja?'<a class="aviso t-az" href="#caja" style="text-decoration:none;display:block;font-weight:800">Primero abre la caja de hoy ›</a>':'')
-  +`<nav class="tablero tb-v" aria-label="Secciones">${cuadro('vender','vender','Vender')}${cuadro('inventario','inventario','Cargar mercancía',0,' data-act="lvAbrir" data-m="carga"')}${cuadro('fiados','fiados','Fiados')}${cuadro('gastos','gastos','Gastos y costos')}${cuadro('servicios','servicios','Servicios')}${cuadro('historial','historial','Historial del día')}</nav>`}
+  return saludo()+respuestasVend()+(!S.caja?'<a class="aviso t-az" href="#caja" style="text-decoration:none;display:block;font-weight:800">La caja de hoy todavía no está abierta. La abre la administradora ›</a>':'')
+  +`<nav class="tablero tb-v" aria-label="Secciones">${cuadro('vender','vender','Vender')}${cuadro('inventario','inventario','Cargar mercancía',0,' data-act="lvAbrir" data-m="carga"')}${cuadro('fiados','fiados','Cuentas por cobrar')}${cuadro('gastos','gastos','Gastos y costos')}${cuadro('servicios','servicios','Servicios')}${cuadro('turno','empleados','Mi turno')}${cuadro('historial','historial','Historial del día')}</nav>`}
 /* las ventas del día del vendedor se ven en Caja */
 const caja=VISTAS.caja;
 VISTAS.caja=function(){const h=caja.apply(this,arguments);if(S.owner)return h;const vh=ventasHoy();
   return h+`<button class="btn s w" data-act="plegar" data-k="vhAb">Ventas de hoy: ${vh.length} · ${$$(sum(vh,'total'))} <span style="margin-left:auto">${S.vhAb?'Ocultar':'Ver'}</span></button>${S.vhAb?`<div class="card lista" style="padding:4px 12px">${vh.slice().sort((a,b)=>b.fecha-a.fecha).map(filaVenta).join('')||'<div class="vacio" style="padding:14px">Aún no hay ventas hoy.</div>'}</div>`:''}`};
 VISTAS.inicio=function(){
   if(!S.owner)return inicioVend();
-  return saludo()+`<nav class="tablero" aria-label="Secciones">${RUTAS.filter(r=>!FUERA.includes(r.id)).sort((a,b)=>(b.id==='historial')-(a.id==='historial')).map(r=>cuadro(r.id,r.i,r.t,aviso(r.id))).join('')}</nav>`};
+  return saludo()+`<nav class="tablero" aria-label="Secciones">${RUTAS.filter(r=>!FUERA.includes(r.id)).sort((a,b)=>['historial','cuentas'].indexOf(b.id)-['historial','cuentas'].indexOf(a.id)).map(r=>cuadro(r.id,r.i,r.t,aviso(r.id))).join('')}</nav>`};
 /* la cuenta no salta al principio cuando se vuelve a dibujar */
 const vender=VISTAS.vender;
 VISTAS.vender=function(){const t=document.getElementById('ticket'),y=t?t.scrollTop:0;if(y)queueMicrotask(()=>{const n=document.getElementById('ticket');if(n)n.scrollTop=y});return vender.apply(this,arguments).replace(/(Guardar venta · [^<]*)</,(_,t)=>S.carrito.length?`${t} · ${esc(S.cobro.pago)}<`:t+'<')};
