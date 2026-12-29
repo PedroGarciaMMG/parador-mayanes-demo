@@ -113,7 +113,7 @@ textarea.in{min-height:70px;resize:vertical}
 .mic-mini.oye{background:var(--ro);color:#fff;animation:pulso 1s infinite}
 .conmic.fuera{display:flex;gap:4px;align-items:center}.conmic.fuera>.in{padding-right:8px}.conmic.fuera>.mic-mini{position:static;transform:none;width:30px;height:30px;flex:none}
 #btnSalir{display:flex;align-items:center;gap:7px;border:0;border-radius:12px;background:#fff;color:#B3261E;font-weight:900;font-size:16px;min-height:44px;padding:0 16px;flex:none}#btnSalir .ic{width:20px;height:20px}
-@media(max-width:559px){header:has(#btnSalir){flex-wrap:wrap;row-gap:8px}header:has(#btnSalir) .marca{flex:1 0 100%}header:has(#btnSalir) #btnSalir{margin-left:auto}}
+@media(max-width:559px){header{gap:6px;padding:8px 10px}header .marca .logo{width:112px;height:26px;padding:5px 7px}header .marca{gap:6px}header .rol{display:none}body.login header .rol{display:block}header #btnBus{font-size:0;gap:0;width:42px;flex:none;min-height:42px;padding:0;justify-content:center}header #btnBus svg{width:21px;height:21px}#btnSalir{font-size:14px;gap:5px;padding:0 10px;min-height:42px}}
 body.login nav.abajo,body.login #lado,body.login #btnBus{display:none}
 #btnBus{border:0;background:var(--am);color:#1F2A24;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13.5px;display:inline-flex;align-items:center;gap:5px;min-height:34px}
 #btnBus svg{width:17px;height:17px}
@@ -127,10 +127,23 @@ body.login nav.abajo,body.login #lado,body.login #btnBus{display:none}
 .qty{display:flex;align-items:center;gap:6px}
 .qty button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:900;font-size:18px}
 .qty b{min-width:24px;text-align:center}
-.barra-total{position:fixed;left:12px;right:12px;bottom:76px;z-index:4;background:var(--dark);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-@media(min-width:900px){.barra-total{display:none}}
-.ven-grid{display:grid;gap:14px}
-@media(min-width:900px){.ven-grid{grid-template-columns:1.3fr 1fr;align-items:start}.ven-grid .ticket{position:sticky;top:70px}}
+/* vender: la cuenta va arriba, pegada al encabezado, junto a Regresar; en pantallas anchas queda al lado */
+.ven-grid{display:flex;flex-direction:column;gap:12px}.ven-izq{display:flex;flex-direction:column;gap:10px}
+.ticket{position:sticky;top:calc(var(--altoH,60px) + 6px);z-index:4;display:flex;flex-direction:column;gap:8px;padding:10px;max-height:calc(100vh - var(--altoH,60px) - 96px);max-height:calc(100dvh - var(--altoH,60px) - 96px);overflow:auto;box-shadow:0 8px 22px rgba(0,0,0,.28)}.ticket.hay{border:2px solid var(--verde)}
+.tk-h{display:flex;align-items:center;gap:12px}.tk-h .tk-n{flex:1;font-weight:800;line-height:1.25;font-size:15px}.tk-h .tk-n button{border:0;background:none;padding:6px 0;color:var(--soft);font-weight:800;font-size:14px;text-decoration:underline}.tk-h>b{font-size:25px;font-weight:900;color:var(--verdeO);white-space:nowrap}
+.ticket #btnRegresar{position:static;box-shadow:none;min-height:48px;padding:0 15px 0 11px;gap:7px;font-size:16.5px;flex:none}
+.tk-b span{white-space:nowrap}.tk-b .btn{flex-wrap:wrap;gap:0 5px;padding-left:8px;padding-right:8px}.tk-l{padding-right:8px;max-height:153px;overflow:auto;overscroll-behavior:contain;flex:none}.tk-l .it{padding:4px 0;min-height:51px;gap:8px}.tk-l .tx{font-size:15px;line-height:1.2}.tk-l .qty button{width:42px;height:42px;font-size:21px}.tk-l .der{min-width:70px}
+.tk-p{display:flex;flex-direction:column;gap:8px}.tk-b{display:flex;gap:8px;position:sticky;bottom:-10px;background:var(--card);padding:2px 0}.tk-b .btn{min-height:52px;line-height:1.15}.tk-b [data-act=guardarVenta]{flex:1.5;font-size:16.5px}.tk-b [data-act=venPaga]{flex:1}
+.tk-c,.tk-o{display:none}.tk-p.ab .tk-c,.tk-p.ab .tk-o{display:flex}
+.fila:has(#vozTxt:placeholder-shown)~*{display:none}
+#btnRegresar.reg2{display:none}
+@media(max-width:559px){.tk-l .tx small{display:none}.tk-l .tx{font-size:14.5px}.tk-l .qty{gap:3px}.tk-l .der{min-width:64px;font-size:14.5px}.tk-h{gap:10px}.tk-h>b{font-size:22px}}
+@media(min-width:700px){.tk-c,.tk-o{display:flex}.tk-b [data-act=venPaga]{display:none}}
+@media(min-width:700px) and (max-width:899px){.ticket.hay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 16px;align-items:start}.ticket.hay .tk-h{grid-column:1/-1}.tk-l{max-height:210px}}
+@media(min-width:900px){.ven-grid{display:grid;grid-template-columns:1.35fr 1fr;align-items:start;gap:14px}.ticket{order:2;padding:14px;max-height:calc(100vh - var(--altoH,60px) - 14px)}.tk-l .it{flex-wrap:wrap;gap:4px 8px}.tk-l .tx{flex:1 0 100%}.tk-l .der{margin-left:auto}.tk-b{bottom:-14px}.ticket #btnRegresar{display:none}#btnRegresar.reg2{display:inline-flex;position:static;min-height:46px}.tk-l{max-height:none}}
+/* Regresar y el título de la pantalla comparten renglón */
+#btnRegresar+h2,#btnRegresar+.titulo:not(:has(.btn,button,a)){display:flex;align-items:center;min-height:52px;margin:-66px 0 0 172px}
+@media(max-width:559px){#btnRegresar{font-size:16.5px;padding:0 16px 0 12px;gap:7px}#btnRegresar+h2,#btnRegresar+.titulo:not(:has(.btn,button,a)){margin-left:146px;font-size:23px}#btnRegresar+.titulo h2{font-size:23px}}
 .burb{border-radius:16px;padding:11px 13px;font-size:14.5px;font-weight:700;max-width:92%}
 .burb.yo{align-self:flex-end;background:var(--verde);color:#fff;border-bottom-right-radius:5px}
 .burb.ia{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;white-space:pre-wrap;font-weight:600}
@@ -316,8 +329,8 @@ function abrir(html){$('#hojaIn').innerHTML=html;$('#hoja').hidden=false}
 function cerrar(){if(S.dictTarget==='vozResp'||S.dictTarget==='busQ')pararDict();if($('#vozEstado'))try{speechSynthesis.cancel()}catch{}$('#hoja').hidden=true;$('#hojaIn').innerHTML=''}
 $('#hoja').addEventListener('click',e=>{if(e.target.id==='hoja')cerrar()});
 
-const VERSION='29-dic · panel financiero';
-const VNUM=29975969; // lo pone claude.py al armar: minutos desde 1970
+const VERSION='29-dic · la cuenta arriba';
+const VNUM=29975979; // lo pone claude.py al armar: minutos desde 1970
 /* ---------- rutas ---------- */
 const RUTAS=[
   {id:'inicio',t:'Inicio',i:'inicio'},{id:'vender',t:'Vender',i:'vender'},{id:'inventario',t:'Inventario',i:'inventario'},
@@ -362,7 +375,8 @@ function ir(){let h=location.hash.slice(1);if(h==='mas'&&window.pmTablero)h='ini
   if(S.ruta!=='vender'){S.venCat='';S.venQ=''}if(!['gastos','consumo'].includes(S.ruta))S.gasV='';
   dibujar();window.scrollTo(0,0)}
 /* botón Regresar: primero sale de la sección (Bebidas, Lácteos…) y después vuelve a la pantalla anterior */
-const botonRegresar=()=>S.ruta==='inicio'?'':'<button id="btnRegresar" type="button" data-act="regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Regresar</button>';
+const botonRegresar=()=>S.ruta==='inicio'||S.ruta==='vender'&&S.listo?'':botonReg();
+const botonReg=c=>`<button id="btnRegresar" class="${c||''}" type="button" data-act="regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Regresar</button>`;
 function regresar(){const c={vender:'venCat',inventario:'invCat',gastos:'gasV'}[S.ruta];if(S.ruta==='vender'&&S.venQ){S.venQ='';S.venCat='';dibujar();window.scrollTo(0,0);return}if(c&&S[c]){S[c]='';dibujar();window.scrollTo(0,0);return}
   const P=S.pila||[];location.hash=P[P.length-2]||'inicio'}
 new ResizeObserver(e=>document.documentElement.style.setProperty('--altoH',e[0].target.offsetHeight+'px')).observe($('header'));
@@ -519,26 +533,13 @@ vender(){
   const L=q?venBusca(V,q):S.venCat?V.filter(p=>(p.categoria||'Otros')===S.venCat).sort((a,b)=>(usa[b.id]||0)-(usa[a.id]||0)||a.nombre.localeCompare(b.nombre)):null;
   const pn=!q&&S.venCat&&secDe(S.venCat).i===0&&S.venPina?S.venPina():null;if(pn)for(let i=L.length;i--;)if(pn.ids.has(L[i].id))L.splice(i,1);
   const lista=sum(S.carrito,c=>lin(c)?.v||0),cob=S.cobro,total=S.owner&&cob.total!==''?num(cob.total):lista,n=sum(S.carrito,'cant');
-  return `<div class="titulo"><h2>Vender</h2></div>
-  <div class="card" style="display:flex;flex-direction:column;gap:8px">
-    <div class="fila"><button class="cuad mic ${S.dictTarget==='vozTxt'?'oye':''}" data-act="dictar" data-t="vozTxt" aria-label="Hablar">${ico('mic')}</button>
-    <textarea class="in" id="vozTxt" rows="2" placeholder="Di o escribe: dos Coca Cola 400 y un Chocorramo por Nequi">${esc(cob.texto)}</textarea></div>
-    <div class="grid3"><button class="btn p" data-act="interpretar">✅ Enviar</button><button class="btn s" data-act="vozEditar">✏️ Corregir</button><button class="btn s" data-act="vozBorrar">🗑️ Borrar</button></div>
-    <div class="suave" style="font-weight:700;font-size:12.5px;text-align:center">Habla o escribe la venta y toca <b>Enviar</b> (o la tecla Enter). La app te muestra la venta para confirmarla.</div>
-  </div>
-  <div class="ven-grid"><div style="display:flex;flex-direction:column;gap:10px">
-    <button class="btn a w" data-act="scan" data-for="vender" style="font-size:17px;padding:14px">${ico('barras')}Vender con código de barras</button>
-    <div class="buscar ven-b"><button type="button" class="cuad mic ${S.dictTarget==='venQ'?'oye':''}" data-act="dictar" data-t="venQ" aria-label="Buscar por voz">${ico('mic')}</button><input class="in" id="venQ" placeholder="Busca un producto" value="${esc(S.venQ)}" autocomplete="off"><button type="button" class="cuad" data-act="venLimpiar" aria-label="Borrar la búsqueda" ${S.venQ?'':'hidden'}>${ico('x')}</button></div>
-    ${S.venQ?'':secciones(V,S.venCat,'venCat')}
-    ${pn?pn.h:''}${L?(L.length?`<div class="ven-p">${(S.venTodo===S.venCat+'|'+q?L:L.slice(0,12)).map(p=>{const c=S.carrito.find(c=>c.pid===p.id),l=lin({pid:p.id,cant:1});return `<button type="button" data-act="agregar" data-id="${esc(p.id)}" class="${c?'on':''}">${c?`<i>${c.cant}</i>`:''}<span>${dibProd(p)}</span><b>${esc(p.nombre)}</b><em>${l.t?l.u:$$(p.precio)}</em><small>quedan ${stock(p)}</small></button>`}).join('')}</div>${L.length>12&&S.venTodo!==S.venCat+'|'+q?`<button type="button" class="btn s w" data-act="venMas">Ver los otros ${L.length-12}</button>`:''}`:pn?'':vacio(q?'No encontré ese producto. Prueba con las primeras letras.':'Esta sección no tiene productos.')):S.prods.length?'':vacio('Todavía no hay productos en el inventario. '+(S.owner?'Créalos primero para poder venderlos.':'Pídele al dueño que los cree en Inventario.'))+(S.owner?'<div style="text-align:center;padding-bottom:12px"><button class="btn p chico" data-act="nuevoProd">+ Crear producto</button></div>':'')}
-  </div>
-  <div class="card ticket" id="ticket" style="display:flex;flex-direction:column;gap:10px">
-    <h3>Cuenta (${n})</h3>
-    <div class="lista">${S.carrito.map((c,i)=>{const p=lin(c);return p?`<div class="it"><div class="tx">${esc(p.n)}<small>${p.u}</small></div><div class="qty"><button data-act="cant" data-i="${i}" data-d="-1">−</button><b>${c.cant}</b><button data-act="cant" data-i="${i}" data-d="1">+</button></div><div class="der" style="min-width:76px">${$$(p.v)}</div></div>`:''}).join('')||'<div class="suave" style="font-weight:700">Agrega productos o dilos por voz.</div>'}</div>
-    <div class="entre"><span class="suave" style="font-weight:800">Precio de lista</span><b>${$$(lista)}</b></div>
-    ${S.owner?`<label class="campo">Total cobrado al cliente<input class="in" id="cobTotal" inputmode="numeric" placeholder="${esc(lista)}" value="${esc(cob.total)}"></label>`:''}
+  const hay=S.carrito.length>0;
+  return `<div class="ven-grid"><div class="card ticket${hay?' hay':''}" id="ticket">
+    <div class="tk-h">${botonReg()}<div class="tk-n">${hay?`${n===1?'1 producto':n+' productos'}<br><button type="button" data-act="vaciar">Vaciar cuenta</button>`:'Toca un producto y aquí va quedando la cuenta'}</div>${hay?`<b>${$$(total)}</b>`:''}</div>
+    ${hay?`<div class="lista tk-l" id="venL">${S.carrito.map((c,i)=>{const p=lin(c);return p?`<div class="it"><div class="tx">${esc(p.n)}<small>${p.u}</small></div><div class="qty"><button data-act="cant" data-i="${i}" data-d="-1">−</button><b>${c.cant}</b><button data-act="cant" data-i="${i}" data-d="1">+</button></div><div class="der" style="min-width:76px">${$$(p.v)}</div></div>`:''}).reverse().join('')}</div>
+    <div class="tk-p${S.venPg?' ab':''}">
     ${total<lista&&S.carrito.length?`<div class="aviso t-am">Descuento de ${$$(lista-total)}: el dueño lo verá marcado.</div>`:''}
-    <div class="chips">${COBROS.map(p=>`<button class="chip ${cob.pago===p?'on':''}" data-act="pago" data-p="${p}">${p==='Efectivo'?'💵 ':p==='Fiado'?'📒 ':p==='Bold'?'🔳 ':'📲 '}${p==='Bold'?'Bold (QR)':p}</button>`).join('')}</div>
+    <div class="chips tk-c">${COBROS.map(p=>`<button class="chip ${cob.pago===p?'on':''}" data-act="pago" data-p="${p}">${p==='Efectivo'?'💵 ':p==='Fiado'?'📒 ':p==='Bold'?'🔳 ':'📲 '}${p==='Bold'?'Bold (QR)':p}</button>`).join('')}</div>
     ${cob.pago==='Fiado'?(()=>{const c=cli(cob.cliente),s=c?saldos()[c.id]||0:0,sc=c&&+c.cupo>0&&s+total>+c.cupo;
       return `<div class="fila" style="align-items:flex-end"><label class="campo" style="flex:1">¿A quién se le fía?<select class="in" id="cobCli"><option value="">Escoge el cliente…</option>${S.clientes.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(k=>`<option value="${esc(k.id)}" ${k.id===cob.cliente?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label><button class="btn s chico" data-act="nuevoCliente" data-dest="venta">+ Nuevo</button></div>
       ${c?`<div class="aviso ${sc?'t-ro':'t-az'}">${esc(c.nombre)} debe ${$$(s)}. Con esta venta queda en <b>${$$(s+total)}</b>.${sc?` Supera su cupo de ${$$(c.cupo)}: el dueño lo verá.`:''}</div>`:''}`})():''}
@@ -547,10 +548,21 @@ vender(){
     ${conFoto(cob)?`<div class="grid2"><label class="campo">Valor transferido<input class="in" id="cobValor" inputmode="numeric" placeholder="${esc(total)}" value="${esc(cob.valor)}"></label>
       <div class="campo">Soporte<button class="btn ${cob.soporte?'p':'s'} chico" data-act="foto" data-for="cobro">${ico('foto')}${cob.soporte?'Soporte ✓':'Foto del comprobante'}</button></div></div>
       ${cob.soporte?`<img class="thumb" style="width:80px;height:100px" src="/_blob/${esc(cob.soporte)}" alt="Comprobante">`:''}`:''}
-    <button class="btn p w" data-act="guardarVenta" ${S.carrito.length?'':'disabled'}>${cob.pago==='Bold'?'✓ El aparato confirmó · Guardar':'Guardar venta · '+$$(total)}</button>
-    ${S.carrito.length?`<button class="btn s chico" data-act="vaciar">Vaciar cuenta</button>`:''}
-  </div></div>
-  ${S.carrito.length?`<a class="barra-total" href="#ticket" data-act="aTicket"><span>Ver cuenta (${n})</span><span>${$$(total)}</span></a>`:''}`;
+    ${S.owner?`<label class="campo tk-o">Total cobrado al cliente<input class="in" id="cobTotal" inputmode="numeric" placeholder="${esc(lista)}" value="${esc(cob.total)}"></label>`:''}
+    <div class="tk-b"><button type="button" class="btn s" data-act="venPaga"><span>Paga:</span> <span>${esc(cob.pago)} ${S.venPg?'▴':'▾'}</span></button><button class="btn p w" data-act="guardarVenta" ${S.carrito.length?'':'disabled'}>${cob.pago==='Bold'?'✓ El aparato confirmó · Guardar':`<span>Guardar venta</span> <span>${$$(total)}</span>`}</button></div></div>`:''}
+  </div>
+  <div class="ven-izq">${botonReg('reg2')}
+    <div class="buscar ven-b"><button type="button" class="cuad mic ${S.dictTarget==='venQ'?'oye':''}" data-act="dictar" data-t="venQ" aria-label="Buscar por voz">${ico('mic')}</button><input class="in" id="venQ" placeholder="Busca un producto" value="${esc(S.venQ)}" autocomplete="off"><button type="button" class="cuad" data-act="venLimpiar" aria-label="Borrar la búsqueda" ${S.venQ?'':'hidden'}>${ico('x')}</button></div>
+    ${q||S.venCat?'':`<div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="fila"><button class="cuad mic ${S.dictTarget==='vozTxt'?'oye':''}" data-act="dictar" data-t="vozTxt" aria-label="Hablar">${ico('mic')}</button>
+    <textarea class="in" id="vozTxt" rows="2" placeholder="Di o escribe: dos Coca Cola 400 y un Chocorramo por Nequi">${esc(cob.texto)}</textarea></div>
+    <div class="grid3"><button class="btn p" data-act="interpretar">✅ Enviar</button><button class="btn s" data-act="vozEditar">✏️ Corregir</button><button class="btn s" data-act="vozBorrar">🗑️ Borrar</button></div>
+    <div class="suave" style="font-weight:700;font-size:12.5px;text-align:center">Habla o escribe la venta y toca <b>Enviar</b> (o la tecla Enter). La app te muestra la venta para confirmarla.</div>
+  </div>
+    <button class="btn a w" data-act="scan" data-for="vender" style="font-size:17px;padding:14px">${ico('barras')}Vender con código de barras</button>`}
+    ${S.venQ?'':secciones(V,S.venCat,'venCat')}
+    ${pn?pn.h:''}${L?(L.length?`<div class="ven-p">${(S.venTodo===S.venCat+'|'+q?L:L.slice(0,12)).map(p=>{const c=S.carrito.find(c=>c.pid===p.id),l=lin({pid:p.id,cant:1});return `<button type="button" data-act="agregar" data-id="${esc(p.id)}" class="${c?'on':''}">${c?`<i>${c.cant}</i>`:''}<span>${dibProd(p)}</span><b>${esc(p.nombre)}</b><em>${l.t?l.u:$$(p.precio)}</em><small>quedan ${stock(p)}</small></button>`}).join('')}</div>${L.length>12&&S.venTodo!==S.venCat+'|'+q?`<button type="button" class="btn s w" data-act="venMas">Ver los otros ${L.length-12}</button>`:''}`:pn?'':vacio(q?'No encontré ese producto. Prueba con las primeras letras.':'Esta sección no tiene productos.')):S.prods.length?'':vacio('Todavía no hay productos en el inventario. '+(S.owner?'Créalos primero para poder venderlos.':'Pídele al dueño que los cree en Inventario.'))+(S.owner?'<div style="text-align:center;padding-bottom:12px"><button class="btn p chico" data-act="nuevoProd">+ Crear producto</button></div>':'')}
+  </div></div>`;
 },
 inventario(){
   const f=S.invF;
@@ -1303,7 +1315,7 @@ $('#fotoIn').addEventListener('change',async e=>{
 /* un producto puede tener varios códigos (por ejemplo, un jugo con varios sabores) */
 const limpiaCod=c=>String(c||'').trim().replace(/^0+(?=\d{8})/,'');
 const tieneCod=(p,c)=>{c=limpiaCod(c);return !!c&&(limpiaCod(p.codigo)===c||(p.codigos||[]).some(x=>limpiaCod(x)===c))};
-function agregar(id){const c=S.carrito.find(c=>c.pid===id);if(c)c.cant++;else S.carrito.push({pid:id,cant:1});dibujar()}
+function agregar(id){const c=S.carrito.find(c=>c.pid===id);if(c){c.cant++;S.carrito.push(S.carrito.splice(S.carrito.indexOf(c),1)[0])}else S.carrito.push({pid:id,cant:1});S.venSube=1;dibujar()}
 
 /* ---------- hojas: productos ---------- */
 function verProd(id){
@@ -1737,7 +1749,7 @@ const A={
   foto:b=>{S.fotoFor=b.dataset.for;$('#fotoIn').click()},
   regresar,venMas:()=>{S.venTodo=S.venCat+'|'+S.venQ.trim();dibujar()},venLimpiar:()=>{S.venQ='';dibujar();$('#venQ')?.focus()},venCat:b=>{S.venCat=b.dataset.c;S.venTodo='';dibujar()},invCat:b=>{S.invCat=b.dataset.c;dibujar()},invF:b=>{S.invF=b.dataset.f;dibujar()},agregar:b=>agregar(b.dataset.id),
   cant:b=>{const c=S.carrito[+b.dataset.i];if(!c)return;c.cant+=+b.dataset.d;if(c.cant<=0)S.carrito.splice(+b.dataset.i,1);dibujar()},
-  pago:b=>{S.cobro.pago=b.dataset.p;dibujar()},vaciar:()=>{S.carrito=[];S.cobro={pago:'Efectivo',total:'',valor:'',soporte:null,texto:'',origen:'manual',cliente:''};dibujar()},
+  pago:b=>{S.cobro.pago=b.dataset.p;S.venPg=0;dibujar()},venPaga:()=>{S.venPg=!S.venPg;dibujar()},vaciar:()=>{S.venPg=0;S.carrito=[];S.cobro={pago:'Efectivo',total:'',valor:'',soporte:null,texto:'',origen:'manual',cliente:''};dibujar()},
   async confirmarVenta(){cerrar();const b=document.querySelector('[data-act=guardarVenta]');if(!b||b.disabled)return;await A.guardarVenta(b);if(!S.carrito.length)hablar('Venta guardada.')},
   corregirVenta:()=>{cerrar();hablar('Listo, corrige la cuenta o vuelve a dictar.');const t=$('#vozTxt');if(t){t.scrollIntoView({block:'center'});t.focus()}},
   repetirVoz:()=>{if(S.dictTarget==='vozResp')pararDict();const e=$('#vozEstado');if(e)e.textContent='🔊 Leyendo la venta…';hablar(S.vozConf||'',escucharResp)},

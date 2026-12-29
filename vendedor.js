@@ -671,7 +671,7 @@ async function confirma(b,si){if(!S.owner)return;const k=b.dataset.k,x=juntaP(S.
 const respV=()=>S.owner?[]:juntaP(S.pa).filter(x=>x.vendedor===S.uid&&x.conf);
 const esperaV=()=>{const L=juntaP(S.pc).filter(x=>x.vendedor===S.uid);if(!L.length)return '';const E=L.filter(x=>!x.conf),N=L.filter(x=>x.conf==='no'),f=x=>`<div>${$$(valP(x))} por ${esc(medio(x))} · ${hora(x.fecha)}</div>`;
   return (E.length?`<div class="aviso t-az" style="margin:0"><b>Esperando que la propietaria confirme:</b>${E.slice(0,4).map(f).join('')}${E.length>4?`<div>y ${E.length-4} más</div>`:''}</div>`:'')+(N.length?`<div class="aviso t-ro" style="margin:0"><b>Pagos que no han llegado:</b>${N.slice(0,4).map(f).join('')}</div>`:'')};
-const venderV=VISTAS.vender;VISTAS.vender=function(){const h=venderV.apply(this,arguments);return S.owner?h:`<div class="av-p">${esperaV()}</div>`+h};
+const venderV=VISTAS.vender;VISTAS.vender=function(){const h=venderV.apply(this,arguments);return S.owner?h:h+`<div class="av-p">${esperaV()}</div>`};
 function pintaRespV(){const L=respV();let b=$('#avV');if(!L.length){if(b)b.remove();return}
   if(!b){document.body.insertAdjacentHTML('beforeend','<div id="avV" role="status"></div>');b=$('#avV')}
   b.innerHTML=L.slice(0,3).map(x=>{const si=x.conf==='si';return `<div class="${si?'':'no'}"><span style="flex:1">${si?'Pago confirmado ✓':'El pago no ha llegado'}<br>${$$(valP(x))} por ${esc(medio(x))}<small>${esc(corto(queP(x)))} · ${hora(x.fecha)}</small></span><button type="button" data-act="pgVisto" data-k="${esc(x.col+'/'+x.id)}">Entendido</button></div>`}).join('')}

@@ -9,9 +9,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 a.btn{text-decoration:none}a.btn.s{color:var(--ink)}
 /* tablet del vendedor: la cuenta siempre a la vista y botones cómodos para el dedo */
 @media(min-width:700px){
-.ven-grid{grid-template-columns:1.25fr 1fr;align-items:start}.ven-grid .ticket{position:sticky;top:70px;max-height:calc(100vh - 160px);overflow:auto}.barra-total{display:none}
-.ticket .it{flex-wrap:wrap;row-gap:4px}.ticket .it .tx{flex:1 0 100%}.ticket .qty button{width:44px;height:42px}.ticket .it .der{margin-left:auto}
-.ticket [data-act=guardarVenta]{position:sticky;bottom:0;z-index:2;flex:none;min-height:54px;font-size:16.5px;box-shadow:0 0 0 16px var(--card)}.ticket [data-act=guardarVenta]:disabled{opacity:1;background:var(--line);color:var(--soft)}
 .btn.chico{min-height:44px;padding-left:16px;padding-right:16px}.chip{min-height:44px;padding:9px 16px;font-size:14.5px}.mic-mini{width:42px;height:42px}header button{min-height:44px}
 nav.abajo a{min-width:84px;min-height:52px;justify-content:center;font-size:13px}nav.abajo .badge{right:18px}}
 .tb-r{width:38px;height:38px;border-radius:12px;background:var(--veS);color:var(--verdeO);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
@@ -25,8 +22,8 @@ nav.abajo a{min-width:84px;min-height:52px;justify-content:center;font-size:13px
 .tablero .ic{width:30px;height:30px;color:var(--verdeO)}
 @media(max-width:559px){.tablero{gap:10px;grid-auto-rows:auto}.tablero a{min-height:88px;padding:13px 14px;gap:7px;font-size:15.5px}.tablero .ic{width:26px;height:26px}}
 #btnAct{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:0 14px;min-height:40px;white-space:nowrap}#btnAct .ic{width:19px;height:19px;color:#fff}
-header:has(.marca span){flex-wrap:wrap;row-gap:8px}header:has(.marca span) .marca{flex:1 0 auto;white-space:nowrap}
-@media(max-width:559px){#btnAct{padding:0 11px}#btnAct span{display:none}}
+header .marca{white-space:nowrap}@media(max-width:559px){header .marca span{font-size:11px!important;padding:3px 6px!important}}
+@media(max-width:559px){#btnAct{padding:0 10px}#btnAct span{display:none}}
 @media(min-width:560px) and (max-width:759px){header:has(#btnSalir){flex-wrap:nowrap;gap:8px}header:has(#btnSalir) .rol{display:none}}
 @media(min-width:560px) and (max-width:639px){header:has(#btnSalir) #btnAct span{display:none}}
 .tabla .det td{padding-top:5px;padding-bottom:5px;font-size:14.5px;font-weight:700;color:var(--soft);border-bottom:0}.tabla .det td:first-child{padding-left:20px}
@@ -85,7 +82,7 @@ VISTAS.inicio=function(){
   return saludo()+`<nav class="tablero" aria-label="Secciones">${RUTAS.filter(r=>!FUERA.includes(r.id)).sort((a,b)=>['historial','cuentas'].indexOf(b.id)-['historial','cuentas'].indexOf(a.id)).map(r=>cuadro(r.id,r.i,r.t,aviso(r.id))).join('')}</nav>`};
 /* la cuenta no salta al principio cuando se vuelve a dibujar */
 const vender=VISTAS.vender;
-VISTAS.vender=function(){const t=document.getElementById('ticket'),y=t?t.scrollTop:0;if(y)queueMicrotask(()=>{const n=document.getElementById('ticket');if(n)n.scrollTop=y});return vender.apply(this,arguments).replace(/(Guardar venta · [^<]*)</,(_,t)=>S.carrito.length?`${t} · ${esc(S.cobro.pago)}<`:t+'<')};
+VISTAS.vender=function(){const V=['ticket','venL'].map(i=>[i,document.getElementById(i)?.scrollTop||0]);if(S.venSube)S.venSube=0;else if(V.some(x=>x[1]))queueMicrotask(()=>V.forEach(([i,y])=>{const n=document.getElementById(i);if(n)n.scrollTop=y}));return vender.apply(this,arguments)};
 /* Asesor IA: abre en la medición de las redes; la conversación queda en la última pestaña */
 const charla=VISTAS.asesor,redes=VISTAS.redes;
 if(redes){
